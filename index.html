@@ -32,7 +32,30 @@ h1{font:700 32px/1.45 'Songti TC','Noto Serif TC',serif;letter-spacing:5px}.hero
 dialog{width:min(94vw,450px);color:var(--ink);background:#0d3031;border:1px solid #588079;border-radius:19px;padding:16px;max-height:85vh;max-height:85dvh;overflow:auto;box-shadow:0 15px 60px #0008}dialog::backdrop{background:#001316b8;backdrop-filter:blur(4px)}dialog>.spread:first-child{margin-bottom:12px}dialog p,li{font-size:14px;line-height:1.65;margin:6px 0 10px}ol{padding-left:20px}dialog h3{color:var(--gold);margin-top:12px}.danger{color:#ffbfae}.chatlog{max-height:34vh;min-height:80px;overflow:auto;overflow-wrap:anywhere;font-size:14px}.chatlog div{padding:5px 2px}.chatlog b{color:var(--gold);margin-right:8px}.stickers{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.stickers button{padding:6px 10px;min-height:38px}.stickers button:nth-child(-n+5){font-size:20px}.toast{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);border-radius:14px;max-width:min(92vw,440px);width:max-content;background:#f8e6b9;color:#15312a;box-shadow:0 8px 26px #0004;padding:10px 16px;z-index:12;pointer-events:none;overflow-wrap:anywhere;font-size:14px}.hand{display:flex;gap:4px;margin-top:5px}.hand .pc{flex:1;aspect-ratio:.95;max-width:58px;min-height:41px}.hand .pc em,.hand .pc i{font-size:18px}.hand .pc:nth-child(4){margin-left:8px}.hand .pc:nth-child(n+4){outline:2px solid var(--gold)}.entry{border-bottom:1px solid var(--border);padding:10px 0}.entry:last-child{border:0}.entry .spread{font-size:14px;flex-wrap:wrap}.winner{color:var(--gold)}#results{margin-top:12px}#resultTop{padding:10px 0 2px}.endActions{position:sticky;bottom:0;background:linear-gradient(#092a2de0,#092a2d);padding:10px 0}.stats{display:flex;flex-wrap:wrap;gap:6px}.stats span{padding:5px 9px;border-radius:8px;background:#ffffff10;font-size:13px;overflow-wrap:anywhere}.opts{display:grid;grid-template-columns:1fr 105px;gap:10px}option{background:#103333}
 @media(max-height:730px){#play{gap:5px}.board{gap:4px}.rival{padding:4px 2px;flex-basis:56px}.rival b{font-size:12px}.rival small{font-size:10px}.bottom{margin-top:5px}.bottom button{min-height:35px;padding:5px}.board .pc{height:clamp(46px,9.6dvh,70px)}#line{margin:1px 0 6px}main{padding-top:6px}.hero{padding-top:4px}.fan{transform:scale(.82);margin-bottom:0}.panel{margin-top:8px}}
 @media(max-width:365px){main{padding-left:9px;padding-right:9px}.stage{gap:7px}.board{gap:4px}.panel{padding:12px}.seat{gap:4px;padding:7px}.seat .avatar{width:24px;height:24px}.opts{grid-template-columns:1fr 92px}}
-@media(orientation:landscape) and (max-height:540px){main{max-width:380px}.board .pc{height:68px}.rival{flex-basis:62px}}
+button{-webkit-appearance:none;appearance:none}
+button.danger{color:#ffda99;border-color:#f4cf8259}
+#clockArea{display:flex;align-items:center;white-space:nowrap}
+#clockArea.picking{padding:4px 11px;border:1px solid #f4cf8266;border-radius:12px;background:#062526}
+#clockArea.picking #time{font-size:24px;font-weight:750;line-height:1.25;color:var(--gold)}
+#pickLabel{color:var(--ink);font-size:13px;margin-right:9px}
+/* 無法鎖定系統方向時也維持直式單欄，橫握可照常操作與捲動。 */
+@media(orientation:landscape){
+ main{width:100%;max-width:clamp(320px,100vh,430px);max-width:clamp(320px,100dvh,430px)}
+ dialog,#review{max-width:min(94vw,400px)}
+ .board .pc{height:clamp(48px,16vh,70px)}
+ #line .pc{width:47px;height:47px}
+ #readyScreen{padding:8px}
+ #readyNumber{margin:18px auto}
+}
+@media(orientation:landscape) and (max-height:365px){
+ #readyNumber{width:108px;height:108px;font-size:64px;margin:15px auto}
+ #readyScreen h2{font-size:21px}
+ #readyRound{margin-bottom:3px}
+ #readyScreen .note{margin:6px 0 0}
+}
+@media(max-height:700px){
+ #play.withPickTimer>.spread:first-child{position:sticky;top:0;z-index:3;background:linear-gradient(105deg,#11443f,#092e31);border-radius:8px}
+}
 /* 結算與開局提示 */
 #resultTop{padding-top:2px;overflow-wrap:anywhere}
 #resultRound{display:block;text-align:center;font-size:14px;color:#d1e7dd;letter-spacing:.06em}
@@ -85,6 +108,7 @@ dialog{width:min(94vw,450px);color:var(--ink);background:#0d3031;border:1px soli
 #readyNumber{font:normal 84px/1 Georgia,serif;color:#ffdb92;display:grid;place-items:center;width:152px;height:152px;border-radius:50%;border:1px solid #f9d69090;box-shadow:0 0 0 7px #103f3d,0 0 0 8px #f9d6903b;margin:32px auto;background:radial-gradient(#eac78314,transparent 70%);font-variant-numeric:tabular-nums}
 #readyNumber .pending{font:600 24px/1.4 -apple-system,sans-serif}
 #readyNumber span{animation:countin .24s ease-out}
+#readyNumber span:not(.pending){position:relative;top:-3px}
 @keyframes countin{from{transform:scale(.75);opacity:.25}to{transform:scale(1);opacity:1}}
 @media(max-width:360px){.awards{padding-left:5px;padding-right:5px}.podium{gap:3px}.person b{font-size:13px}.sayZone small{font-size:11px}.bubble{padding-inline:4px}}
 @media(max-height:680px){.place.first{--step:60px}.place.silver{--step:46px}.place.bronze{--step:37px}.awards{margin:6px 0 9px;padding-top:9px}.podium{padding-top:9px}.endActions .bottom button{min-height:37px}}
@@ -138,7 +162,7 @@ dialog{width:min(94vw,450px);color:var(--ink);background:#0d3031;border:1px soli
 <p class="note" id="config"></p><button class="primary wide" id="start">開始發牌</button></div>
 </section>
 <section id="play" hidden>
-<div class="spread"><div><div id="round"></div><h2 id="phase"></h2></div><b id="time"></b></div>
+<div class="spread"><div><div id="round"></div><h2 id="phase"></h2></div><div id="clockArea"><span id="pickLabel" hidden>選牌倒數</span><b id="time" role="timer"></b></div></div>
 <div id="progress"><div id="bar"></div></div>
 <div class="stage">
 <div class="field"><div class="cap">公共牌</div><div id="line"></div><div class="cap"><span>記憶牌</span><span id="counter"></span></div><div class="board" id="grid"></div></div>
@@ -597,7 +621,8 @@ function renderGame(){
  const v=view,series=v.mode==='series',a=v.people.filter(p=>!p.out);
  $('round').textContent=series?'第 '+v.round+' / '+v.limit+' 局':'單局對決';
  $('phase').textContent={deal:'準備翻牌',memory:'記住牌面',pick:'秘密選牌'}[v.phase];
- show('progress',playing(v.phase));$('time').textContent='';
+ show('progress',playing(v.phase));
+ $('play').classList.toggle('withPickTimer',v.phase==='pick');show('pickLabel',v.phase==='pick');$('clockArea').classList.toggle('picking',v.phase==='pick');
  $('line').replaceChildren();for(let i=0;i<3;i++)$('line').append(v.common?face(v.common[i]):node('div','pc back','✦'));
  $('rail').replaceChildren();
  for(const p of a.filter(p=>p.id!==me)){
@@ -612,15 +637,19 @@ function renderGame(){
 function clock(){
  if(!view||!playing(view.phase))return;
  const left=Math.max(0,localEnd-now()),mem=view.phase==='memory',picking=view.phase==='pick';
+ const seconds=Math.ceil(left/1000);
+ const digits=n=>String(n).padStart(2,'0');
+ const text=picking?digits(Math.floor(seconds/60))+':'+digits(seconds%60):seconds+' 秒';
  if(picking&&!left){
-  if($('time').textContent!=='0 秒')paintGrid();
+  if($('time').textContent!==text)paintGrid();
   $('hint').textContent='時間到，等待房主攤牌。'
  }
  if(view.phase==='deal'){
   const n=left?String(Math.ceil(left/1000)):'等待翻牌';
   if($('readyNumber').textContent!==n)$('readyNumber').replaceChildren(node('span',left?'':'pending',n))
  }
- $('time').textContent=Math.ceil(left/1000)+' 秒';$('bar').style.transform='scaleX('+Math.min(1,left/(picking?PICK_MS:mem?20000:3000))+')';
+ if($('time').textContent!==text)$('time').textContent=text;
+ $('bar').style.transform='scaleX('+Math.min(1,left/(picking?PICK_MS:mem?20000:3000))+')';
  if(!left&&mem&&view.board){view.board=null;paintGrid();$('hint').textContent='記憶時間到，等待公共牌。'}
 }
 function lock(){
@@ -793,6 +822,10 @@ $('talk').onsubmit=e=>{e.preventDefault();speak($('msg').value)};
 for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close();
 $('create').onclick=()=>enter('host');$('join').onclick=()=>enter('join');$('cancel').onclick=()=>reset();$('demo').onclick=()=>enter('demo');$('lock').onclick=lock;
 $('nick').value=load('nick');if(location.hash.length===11){$('code').value=location.hash.slice(1);$('join').classList.add('primary');$('error').textContent='已帶入房間碼，輸入暱稱後按「加入」。'}
+async function tryPortrait(){
+ try{await window.screen?.orientation?.lock?.('portrait')}catch{}
+}
+document.addEventListener('pointerdown',tryPortrait,{once:true});
 function frame(){tickHost();clock()}
 document.addEventListener('visibilitychange',()=>{frame();if(!document.hidden)maintain()});
 window.addEventListener('pageshow',()=>{frame();maintain()});
