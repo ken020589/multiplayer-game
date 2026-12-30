@@ -89,6 +89,30 @@ dialog{width:min(94vw,450px);color:var(--ink);background:#0d3031;border:1px soli
 @media(max-width:360px){.awards{padding-left:5px;padding-right:5px}.podium{gap:3px}.person b{font-size:13px}.sayZone small{font-size:11px}.bubble{padding-inline:4px}}
 @media(max-height:680px){.place.first{--step:60px}.place.silver{--step:46px}.place.bronze{--step:37px}.awards{margin:6px 0 9px;padding-top:9px}.podium{padding-top:9px}.endActions .bottom button{min-height:37px}}
 @media(prefers-reduced-motion:reduce){.bubble,#readyNumber span{animation:none}}
+#settings .dealChoice{grid-column:1/-1}
+#endActions .bottom{gap:5px}
+#endActions .bottom button{padding-inline:3px;white-space:nowrap}
+#endActions .bottom #reviewBtn{flex:1.22;color:var(--gold);border-color:#f4cf8260}
+#endActions .bottom #again{flex:.72}
+#review{width:min(94vw,420px);padding:15px}
+#review .spread{margin-bottom:8px}
+#reviewTitle{font-size:19px}
+#reviewCommon{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:57%;margin:0 auto 12px}
+#review .pc{height:clamp(59px,10vh,90px);height:clamp(59px,10dvh,90px);aspect-ratio:auto}
+#review .pc em,#review .pc i{font-size:clamp(18px,2.8vh,25px);line-height:1}
+#reviewCommon .pc{height:clamp(47px,7.8vh,68px)}
+#reviewGrid .pc{padding-top:11px}
+#reviewGrid small{position:absolute;left:5px;top:4px;color:#456260;font:600 11px/1 -apple-system,sans-serif}
+#reviewGrid .picked{outline:2px solid var(--gold);background:linear-gradient(150deg,#fff4ce,#ffdf9e);border-color:#ae7a2c}
+#reviewGrid .picked small{color:#765021}
+#reviewMine{color:var(--gold)}
+#review .cap{margin-bottom:6px;flex-wrap:wrap;gap:3px}
+@media(max-height:630px),(max-width:360px){
+ #review{padding:11px}#review .spread button{min-height:35px;padding:6px 11px}
+ #reviewGrid{gap:5px}#reviewCommon{margin-bottom:7px}
+ #review .pc em,#review .pc i{font-size:18px}
+ #endActions .bottom button{font-size:12px}
+}
 </style>
 </head>
 <body><main>
@@ -110,7 +134,8 @@ dialog{width:min(94vw,450px);color:var(--ink);background:#0d3031;border:1px soli
 <section id="lobby" hidden>
 <div class="panel"><div class="spread"><div><small>房間碼</small><div id="inviteCode"></div></div><button class="primary" id="share">邀請朋友</button></div><div class="row"><button class="tiny" id="copy">複製連結</button><button class="tiny" id="copycode">複製房間碼</button></div></div>
 <div class="panel"><div class="spread"><h2>等候入席</h2><small id="count"></small></div><div id="members"></div>
-<div class="opts" id="settings"><div><label for="mode">對局模式</label><select id="mode"><option value="series">固定局數</option><option value="single">單局對決</option></select></div><div id="numWrap"><label for="num">局數 1–99</label><input id="num" type="number" inputmode="numeric" value="5" min="1" max="99"></div></div>
+<div class="opts" id="settings"><div><label for="mode">對局模式</label><select id="mode"><option value="series">固定局數</option><option value="single">單局對決</option></select></div><div id="numWrap"><label for="num">局數 1–99</label><input id="num" type="number" inputmode="numeric" value="5" min="1" max="99"></div>
+<div class="dealChoice"><label for="dealStyle">發牌方式</label><select id="dealStyle"><option value="boost">精彩 · 提高大牌機會</option><option value="classic">經典 · 完全隨機</option></select></div></div>
 <p class="note" id="config"></p><button class="primary wide" id="start">開始發牌</button></div>
 </section>
 <section id="play" hidden>
@@ -129,7 +154,7 @@ dialog{width:min(94vw,450px);color:var(--ink);background:#0d3031;border:1px soli
 <div id="totals" class="stats"></div><div id="hands"></div>
 <div class="endActions" id="endActions"><button id="next" class="wide primary"></button></div>
 </section>
-<div class="row bottom" id="tableTools"><button class="chatbtn" id="chatBtn">對話與貼圖</button><button id="scores">記分板</button><button id="again">重來</button></div>
+<div class="row bottom" id="tableTools"><button class="chatbtn" id="chatBtn">對話與貼圖</button><button id="reviewBtn" hidden>牌局回顧</button><button id="scores">記分板</button><button id="again">重來</button></div>
 </div>
 </main>
 <div id="readyScreen" hidden role="status" aria-live="polite"><div>
@@ -141,12 +166,19 @@ dialog{width:min(94vw,450px);color:var(--ink);background:#0d3031;border:1px soli
 <li>倒數後，記憶牌同時亮出 20 秒。可點一格放下自己的星標，重點取消。星標只標位置，不能偷看牌，也不會自動選牌。</li>
 <li>記憶牌蓋回後，三張公共牌一起翻開。點兩個不同位置，確認前可以改選。不同玩家可挑相同位置。送出後無法反悔，等全桌鎖定才一起攤牌。</li>
 <li>三張公共牌加自己的兩張牌，五張全用。先比牌型，再依序比較同牌型的主點數與踢腳牌。A 可作 A2345 的 1，花色不分高低。</li></ol>
+<h3>發牌方式</h3><p>經典模式完全隨機。精彩模式每局獨立抽選，85% 完全隨機，9% 最高牌型為順子或同花且有至少三種位置組合能湊出該牌型，2% 葫蘆，3% 四條，0.9% 同花順，0.1% 皇家同花順。隨機局也可能出現大牌。攤牌後可點「牌局回顧」查看原本的 16 張牌。</p>
 <h3>由強到弱</h3><p>皇家同花順 › 同花順 › 四條 › 葫蘆 › 同花 › 順子 › 三條 › 兩對 › 一對 › 高牌</p>
 <h3>計分方式</h3><p>單局只判這局勝負。固定局數由房主設定 1–99 局，唯一最高者得 1 勝，最高並列時全桌不加分，仍算一局。總勝場相同可並列。每局攤牌後由房主繼續。</p>
 <h3>離線與重來</h3><p>記憶時間不因斷線暫停。選牌不會自動超時，斷線可在原分頁重連。房主可移除離線者，或在選牌 90 秒後移除仍未鎖定的玩家。該玩家退出本場並保留已得勝場紀錄。剩不到兩人時取消本局、返回大廳。重來會清空全場成績。</p>
 <p class="note">請保持房主分頁開啟。房主重新整理、關閉或離開會結束房間。此為朋友間的信任制遊戲。</p>
 </dialog>
 <dialog id="manage"><div class="spread"><h2>房間管理</h2><button data-close>關閉</button></div><div id="roster"></div><div class="row bottom"><button id="return">回大廳</button><button id="exit" class="danger">離開房間</button></div></dialog>
+<dialog id="review" aria-labelledby="reviewTitle">
+<div class="spread"><h2 id="reviewTitle">牌局回顧</h2><button data-close>關閉</button></div>
+<div class="cap">公共牌</div><div id="reviewCommon"></div>
+<div class="cap"><span>記憶牌</span><span id="reviewMine"></span></div>
+<div id="reviewGrid" class="board"></div>
+</dialog>
 <dialog id="ranking"><div class="spread"><h2 id="rankTitle">記分板</h2><button data-close>關閉</button></div><div id="rankList"></div></dialog>
 <dialog id="chat"><div class="spread"><h2>牌桌對話</h2><button data-close>關閉</button></div><div id="log" class="chatlog" aria-live="polite"></div><div id="quick" class="stickers"></div><form class="row" id="talk"><input id="msg" placeholder="輸入短訊息" maxlength="48" aria-label="短訊息" style="flex:3"><button class="primary">送出</button></form></dialog>
 <div id="toast" class="toast" role="status" hidden></div>
@@ -162,6 +194,73 @@ function rand(n){let v;do{v=seed()}while(v>=4294967296-4294967296%n);return v%n}
 function shuffleDeck(){
  const deck=[];for(const s of SUITS)for(let v=2;v<=14;v++)deck.push({v,s});
  for(let i=51;i>0;i--){const j=rand(i+1);[deck[i],deck[j]]=[deck[j],deck[i]]}return deck
+}
+// 每局只抽一次類別。重抽牌面時保留原類別，不看玩家、勝場或上一局。
+function dealType(ticket){
+ if(ticket<850)return 'random';
+ if(ticket<940)return 'many';
+ if(ticket<960)return 'house';
+ if(ticket<990)return 'quads';
+ return ticket<999?'straightFlush':'royal'
+}
+// 先列出各類牌局可能的公牌組合，避免皇家同花順需要大量重洗。
+// 每組公牌只列一次，即使同一組公牌能組成不同長度、點數的順子。
+let dealPools;
+function makeDealPools(){
+ const cards=[];for(const s of SUITS)for(let v=2;v<=14;v++)cards.push({s,v});
+ const many=[],paired=[],straightFlush=[],royal=[];
+ for(let i=0;i<50;i++)for(let j=i+1;j<51;j++)for(let k=j+1;k<52;k++){
+  const a=cards[i],b=cards[j],c=cards[k];
+  if(a.v===b.v||a.v===c.v||b.v===c.v){paired.push([i,j,k]);continue}
+  const low=Math.min(a.v,b.v,c.v),high=Math.max(a.v,b.v,c.v);
+  const run=high-low<=4||(high===14&&[a,b,c].every(x=>x.v===14||x.v<=5));
+  const suit=a.s===b.s&&b.s===c.s;
+  if(run||suit)many.push([i,j,k]);
+  if(run&&suit)straightFlush.push([i,j,k]);
+  if(suit&&low>=10)royal.push([i,j,k])
+ }
+ return {cards,many,house:paired,quads:paired,straightFlush,royal}
+}
+function matchesDeal(type,common,board){
+ // 有重複點數的公牌不可能湊成順子或同花。先檢查四條，再檢查葫蘆。
+ if(type==='quads'||type==='house'){
+  const counts=new Uint8Array(15);
+  for(const c of board)counts[c.v]++;
+  const [a,b,c]=common.map(x=>x.v);
+  const pair=a===b||a===c?a:b,other=a===b?c:a===c?b:a;
+  const triple=pair===other;
+  const four=counts[pair]>=(triple?1:2);
+  if(type==='quads'||four)return type==='quads'&&four;
+  return triple?counts.some(n=>n>=2):counts[other]>=2||(counts[pair]>=1&&counts[other]>=1)
+ }
+ // 驗證同花順只需看同花色的手牌。其他牌局比較全部 120 個位置組合。
+ const pool=type==='many'?board:board.filter(c=>c.s===common[0].s);
+ let best=-1,ways=0;
+ for(let i=0;i<pool.length;i++)for(let j=0;j<i;j++){
+  const rank=rankHand([...common,pool[i],pool[j]]);
+  const kind=rank[0]===8&&rank[1]===14?9:rank[0];
+  if(kind>best){best=kind;ways=1}else if(kind===best)ways++;
+  if(kind===9)return type==='royal';
+  if(kind===8&&type==='many')return false
+ }
+ return type==='straightFlush'?best===8:type==='many'&&(best===4||best===5)&&ways>=3
+}
+function dealDeck(type){
+ if(type==='random')return shuffleDeck();
+ if(!dealPools)dealPools=makeDealPools();
+ const options=dealPools[type],cards=dealPools.cards;
+ // 每次同時重抽公牌和記憶牌，符合條件的完整牌局等機率入選。
+ for(;;){
+  const ids=options[rand(options.length)],common=ids.map(i=>cards[i]);
+  const rest=cards.filter((_,i)=>!ids.includes(i));
+  for(let i=0;i<16;i++){
+   const j=i+rand(rest.length-i);[rest[i],rest[j]]=[rest[j],rest[i]]
+  }
+  const board=rest.slice(0,16);
+  if(!matchesDeal(type,common,board))continue;
+  for(let i=2;i>0;i--){const j=rand(i+1);[common[i],common[j]]=[common[j],common[i]]}
+  return board.concat(common,rest.slice(16))
+ }
 }
 function rankHand(cards){
  const vals=cards.map(c=>c.v).sort((a,b)=>b-a), counts=new Map();
@@ -188,19 +287,20 @@ const now=()=>Date.now(), timed=p=>p==='deal'||p==='memory',playing=p=>timed(p)|
 function save(key,val){try{sessionStorage.setItem('star2.'+key,val)}catch{}}
 function load(key){try{return sessionStorage.getItem('star2.'+key)||''}catch{return ''}}
 function toast(msg){$('toast').textContent=msg;show('toast',true);clearTimeout(toast.t);toast.t=setTimeout(()=>show('toast',false),2700)}
-function closeMenus(){for(const m of document.querySelectorAll('dialog[open]'))m.close()}
+function clearReview(){$('reviewGrid').replaceChildren();$('reviewCommon').replaceChildren();$('reviewMine').textContent=''}
+function closeMenus(){for(const m of document.querySelectorAll('dialog[open]'))m.close();clearReview()}
 let host=false,demo=false,room='',nick='',me=0,peer=null,link=null,epoch=0,game=null,view=null;
 let synced=false,dialAt=0,dialStart=0,lastRx=0,lastPing=0,offset=0,bestRTT=Infinity,token='',waiting=false,choices=[],star=-1,chat=[],unread=0,toastAt=0;
 const guests=new Map(), lastChat=new Map();
 function player(id,name,key){return {id,name,key,wins:0,online:true,out:false,pair:null}}
 function initHost(){
- me=0;host=true;game={phase:'lobby',mode:'series',limit:5,round:0,serial:0,rev:0,until:0,people:[player(0,nick,'')],board:[],common:[],outcome:null,history:[]}
+ me=0;host=true;game={phase:'lobby',dealStyle:'boost',mode:'series',limit:5,round:0,serial:0,rev:0,until:0,people:[player(0,nick,'')],board:[],common:[],outcome:null,history:[]}
 }
 const active=()=>game.people.filter(p=>!p.out);
 function options(){return game.mode==='series'?'固定 '+game.limit+' 局':'單局對決'}
 function present(id){
  const g=game;
- return {id,phase:g.phase,mode:g.mode,limit:g.limit,round:g.round,serial:g.serial,rev:g.rev,until:g.until,at:now(),
+ return {id,phase:g.phase,dealStyle:g.dealStyle,mode:g.mode,limit:g.limit,round:g.round,serial:g.serial,rev:g.rev,until:g.until,at:now(),
   people:g.people.map(p=>({id:p.id,name:p.name,wins:g.mode==='series'?p.wins:0,online:p.online,out:p.out,locked:!!p.pair})),
   own:g.people.find(p=>p.id===id)?.pair||null,
   board:g.phase==='memory'?g.board:null,common:g.phase==='pick'?g.common:null,
@@ -222,7 +322,7 @@ function begin(reset=false){
  if(a.length<2||a.some(p=>!p.online)){toast('至少兩人，且所有在席玩家都需連線。');return}
  if(reset){g.people=a;g.history=[];g.round=0;for(const p of a)p.wins=0}
  else if(!['lobby','result'].includes(g.phase)||g.round>=g.limit)return;
- const deck=shuffleDeck();g.board=deck.slice(0,16);g.common=deck.slice(16,19);
+ const deck=dealDeck(g.dealStyle==='classic'?'random':dealType(rand(1000)));g.board=deck.slice(0,16);g.common=deck.slice(16,19);
  g.round++;g.serial++;g.phase='deal';g.until=now()+3000;g.outcome=null;
  for(const p of a)p.pair=null;broadcast()
 }
@@ -244,7 +344,7 @@ function settle(){
  const top=rows.filter(x=>compare(x.rank,rows[0].rank)===0);
  const winner=top.length===1?top[0]:null;
  if(g.mode==='series'){if(winner)a.find(p=>p.id===winner.id).wins++;g.history.push(winner?winner.name:'平手')}
- g.outcome={rows,top:top.map(x=>x.id),winner:winner?.name||''};
+ g.outcome={rows,review:g.board.slice(),top:top.map(x=>x.id),winner:winner?.name||''};
  g.phase=g.round>=g.limit?'end':'result';g.until=0;return true
 }
 function pick(id,m){
@@ -416,6 +516,7 @@ function render(){
  const v=view,l=v.phase==='lobby',live=playing(v.phase),series=v.mode==='series';
  show('home',false);show('online',true);show('tools',true);show('lobby',l);show('play',live);show('results',!live&&!l);
  show('again',host&&!l&&!demo);show('chatBtn',!demo);show('scores',!l&&(series||!live));
+ show('reviewBtn',!l&&!live&&v.outcome?.review?.length===16);
  placeControls(!l&&!live);
  show('readyScreen',v.phase==='deal'&&(host||synced));
  if(v.phase==='deal'){
@@ -430,9 +531,9 @@ function render(){
    const seat=node('div','seat'),av=node('div','avatar',Array.from(p.name)[0]),d=node('div');
    av.style.setProperty('--tone',colors[p.id]);d.append(node('b','',p.name),node('small','',condition(p)+(p.id===me?' · 你':'')));seat.append(av,d);$('members').append(seat)
   }
-  show('settings',host);show('numWrap',series);$('mode').value=v.mode;
+  show('settings',host);show('numWrap',series);$('mode').value=v.mode;$('dealStyle').value=v.dealStyle||'classic';
   if(document.activeElement!==$('num')&&series)$('num').value=v.limit;
-  $('config').textContent=(series?'打滿 '+v.limit+' 局，累計勝場。':'單局定勝負，不累計勝場。')+(host?'':' 等待房主開始。');
+  $('config').textContent=(series?'打滿 '+v.limit+' 局，累計勝場。':'單局定勝負，不累計勝場。')+(host?'':(v.dealStyle==='boost'?' 精彩發牌。':' 經典發牌。')+'等待房主開始。');
   show('start',host);$('start').disabled=v.people.length<2||v.people.some(p=>!p.online);
   $('start').textContent=v.people.length<2?'等待朋友加入':'開始發牌'
  }else if(live)renderGame();else results();
@@ -618,17 +719,37 @@ function speak(text){
  if(host)say(0,s);else if(!send(link,{type:'chat',text:s})){offline(link);return}
  sentAt=now();$('msg').value='';$('chat').close();if(!speakers.has(me))toast('已送出　'+s)
 }
+function reviewRound(){
+ if(!view||!['result','end'].includes(view.phase))return;
+ const g=view.outcome,board=g?.review;
+ if(board?.length!==16)return;
+ const mine=g.rows.find(r=>r.id===me)?.at||[];
+ $('reviewTitle').textContent=view.mode==='series'?'第 '+view.round+' 局回顧':'牌局回顧';
+ $('reviewCommon').replaceChildren(...g.rows[0].cards.slice(0,3).map(face));
+ $('reviewGrid').replaceChildren();
+ board.forEach((c,i)=>{
+  const el=face(c),picked=mine.includes(i);
+  if(picked)el.classList.add('picked');
+  el.append(node('small','',pos(i)));
+  el.setAttribute('aria-label',pos(i)+' '+RANKS[c.v]+c.s+(picked?' 你選的牌':''));
+  $('reviewGrid').append(el)
+ });
+ $('reviewMine').textContent=mine.length?'金框是你選的 '+mine.map(pos).join('、'):'';
+ $('review').showModal();$('review').scrollTop=0
+}
+$('reviewBtn').onclick=reviewRound;
 function updateOptions(){
  if(!host||game.phase!=='lobby')return false;
  const n=Number($('num').value),single=$('mode').value==='single';
  if(!single&&(!Number.isInteger(n)||n<1||n>99)){$('num').value=game.mode==='series'?game.limit:5;toast('局數請填 1 到 99 的整數。');return false}
+ game.dealStyle=$('dealStyle').value==='classic'?'classic':'boost';
  game.mode=single?'single':'series';game.limit=single?1:n;broadcast();return true
 }
 function invite(){return location.href.split('#')[0]+'#'+room}
 async function copy(s){try{await navigator.clipboard.writeText(s);toast('已複製')}catch{prompt('請長按複製',s)}}
 $('copy').onclick=()=>copy(invite());$('copycode').onclick=()=>copy(room);
 $('share').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'藏牌・星標牌桌',url:invite()});return}catch(e){if(e.name==='AbortError')return}}copy(invite())};
-$('mode').onchange=updateOptions;$('num').onchange=updateOptions;
+$('dealStyle').onchange=updateOptions;$('mode').onchange=updateOptions;$('num').onchange=updateOptions;
 $('start').onclick=()=>{if(updateOptions())begin()};$('next').onclick=()=>begin(view.phase==='end');
 $('again').onclick=()=>{if(confirm('清空全場勝場，以相同設定重新發牌？'))begin(true)};
 $('return').onclick=()=>{if(confirm('清空全場戰績並回大廳？'))lobby()};
