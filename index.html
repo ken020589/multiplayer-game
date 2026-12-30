@@ -93,7 +93,6 @@ dialog{width:min(94vw,450px);color:var(--ink);background:#0d3031;border:1px soli
 #endActions .bottom{gap:5px}
 #endActions .bottom button{padding-inline:3px;white-space:nowrap}
 #endActions .bottom #reviewBtn{flex:1.22;color:var(--gold);border-color:#f4cf8260}
-#endActions .bottom #again{flex:.72}
 #review{width:min(94vw,420px);padding:15px}
 #review .spread{margin-bottom:8px}
 #reviewTitle{font-size:19px}
@@ -154,7 +153,7 @@ dialog{width:min(94vw,450px);color:var(--ink);background:#0d3031;border:1px soli
 <div id="totals" class="stats"></div><div id="hands"></div>
 <div class="endActions" id="endActions"><button id="next" class="wide primary"></button></div>
 </section>
-<div class="row bottom" id="tableTools"><button class="chatbtn" id="chatBtn">對話與貼圖</button><button id="reviewBtn" hidden>牌局回顧</button><button id="scores">記分板</button><button id="again">重來</button></div>
+<div class="row bottom" id="tableTools"><button class="chatbtn" id="chatBtn">對話與貼圖</button><button id="scores">記分板</button><button id="reviewBtn" hidden>牌局回顧</button></div>
 </div>
 </main>
 <div id="readyScreen" hidden role="status" aria-live="polite"><div>
@@ -164,12 +163,12 @@ dialog{width:min(94vw,450px);color:var(--ink);background:#0d3031;border:1px soli
 <dialog id="rules"><div class="spread"><h2>怎麼玩</h2><button data-close>關閉</button></div>
 <ol><li>每局用一副全新的 52 張牌洗牌，抽出 16 張排成 4 × 4，再留 3 張公共牌。全部玩家看同一副牌。</li>
 <li>倒數後，記憶牌同時亮出 20 秒。可點一格放下自己的星標，重點取消。星標只標位置，不能偷看牌，也不會自動選牌。</li>
-<li>記憶牌蓋回後，三張公共牌一起翻開。點兩個不同位置，確認前可以改選。不同玩家可挑相同位置。送出後無法反悔，等全桌鎖定才一起攤牌。</li>
+<li>記憶牌蓋回後，三張公共牌一起翻開。在 60 秒內選兩個不同位置並確認，確認前可以改選。選牌時僅顯示位置，不能翻牌。時間到會鎖定已選位置，不足兩張時隨機補齊。不同玩家可挑相同位置。送出後無法反悔，等全桌鎖定才一起攤牌。</li>
 <li>三張公共牌加自己的兩張牌，五張全用。先比牌型，再依序比較同牌型的主點數與踢腳牌。A 可作 A2345 的 1，花色不分高低。</li></ol>
 <h3>發牌方式</h3><p>經典模式完全隨機。精彩模式每局獨立抽選，85% 完全隨機，9% 最高牌型為順子或同花且有至少三種位置組合能湊出該牌型，2% 葫蘆，3% 四條，0.9% 同花順，0.1% 皇家同花順。隨機局也可能出現大牌。攤牌後可點「牌局回顧」查看原本的 16 張牌。</p>
 <h3>由強到弱</h3><p>皇家同花順 › 同花順 › 四條 › 葫蘆 › 同花 › 順子 › 三條 › 兩對 › 一對 › 高牌</p>
 <h3>計分方式</h3><p>單局只判這局勝負。固定局數由房主設定 1–99 局，唯一最高者得 1 勝，最高並列時全桌不加分，仍算一局。總勝場相同可並列。每局攤牌後由房主繼續。</p>
-<h3>離線與重來</h3><p>記憶時間不因斷線暫停。選牌不會自動超時，斷線可在原分頁重連。房主可移除離線者，或在選牌 90 秒後移除仍未鎖定的玩家。該玩家退出本場並保留已得勝場紀錄。剩不到兩人時取消本局、返回大廳。重來會清空全場成績。</p>
+<h3>離線與重連</h3><p>斷線可在原分頁重連，記憶與選牌倒數不暫停。逾時以房主端在期限內收到的位置為準。房主可移除離線者，該玩家退出本場並保留已得勝場紀錄。剩不到兩人時取消本局、返回大廳。</p>
 <p class="note">請保持房主分頁開啟。房主重新整理、關閉或離開會結束房間。此為朋友間的信任制遊戲。</p>
 </dialog>
 <dialog id="manage"><div class="spread"><h2>房間管理</h2><button data-close>關閉</button></div><div id="roster"></div><div class="row bottom"><button id="return">回大廳</button><button id="exit" class="danger">離開房間</button></div></dialog>
@@ -292,6 +291,7 @@ function closeMenus(){for(const m of document.querySelectorAll('dialog[open]'))m
 let host=false,demo=false,room='',nick='',me=0,peer=null,link=null,epoch=0,game=null,view=null;
 let synced=false,dialAt=0,dialStart=0,lastRx=0,lastPing=0,offset=0,bestRTT=Infinity,token='',waiting=false,choices=[],star=-1,chat=[],unread=0,toastAt=0;
 const guests=new Map(), lastChat=new Map();
+const PICK_MS=60000;
 function player(id,name,key){return {id,name,key,wins:0,online:true,out:false,pair:null}}
 function initHost(){
  me=0;host=true;game={phase:'lobby',dealStyle:'boost',mode:'series',limit:5,round:0,serial:0,rev:0,until:0,people:[player(0,nick,'')],board:[],common:[],outcome:null,history:[]}
@@ -314,7 +314,7 @@ function broadcast(){
 }
 function lobby(){
  const g=game;g.phase='lobby';g.until=0;g.serial++;g.round=0;g.outcome=null;g.history=[];g.board=[];g.common=[];
- g.people=active();for(const p of g.people){p.pair=null;p.wins=0}broadcast()
+ g.people=active();for(const p of g.people){p.pair=null;p.draft=[];p.wins=0}broadcast()
 }
 function begin(reset=false){
  if(!host||!game)return;
@@ -324,7 +324,7 @@ function begin(reset=false){
  else if(!['lobby','result'].includes(g.phase)||g.round>=g.limit)return;
  const deck=dealDeck(g.dealStyle==='classic'?'random':dealType(rand(1000)));g.board=deck.slice(0,16);g.common=deck.slice(16,19);
  g.round++;g.serial++;g.phase='deal';g.until=now()+3000;g.outcome=null;
- for(const p of a)p.pair=null;broadcast()
+ for(const p of a){p.pair=null;p.draft=[]}broadcast()
 }
 function tickHost(){
  if(!host||!game)return;
@@ -332,10 +332,32 @@ function tickHost(){
  if(g.phase==='deal'&&now()>=g.until){
    g.phase='memory';g.until=now()+20000;broadcast()
  }else if(g.phase==='memory'&&now()>=g.until){
-   g.phase='pick';g.until=0;g.pickAt=now();g.warned=false;
+   g.phase='pick';g.until=now()+PICK_MS;
    if(demo){const a=rand(16);g.people[1].pair=[a,(a+1+rand(15))%16]}
    broadcast()
+ }else if(g.phase==='pick'&&now()>=g.until){
+   for(const p of active()){
+    if(p.pair)continue;
+    const pair=p.draft.slice();
+    if(!pair.length)pair.push(rand(16));
+    if(pair.length===1)pair.push((pair[0]+1+rand(15))%16);
+    p.pair=pair
+   }
+   if(settle())broadcast()
  }
+}
+// 選牌草稿僅由房主暫存，不包含牌面，也不傳給其他玩家。
+function recordDraft(id,m){
+ if(!host||game?.phase!=='pick'||m.serial!==game.serial||now()>=game.until)return;
+ const p=active().find(x=>x.id===id),z=m.slots;
+ if(!p?.online||p.pair||!Array.isArray(z)||z.length>2||new Set(z).size!==z.length||
+    !z.every(x=>Number.isInteger(x)&&x>=0&&x<16))return;
+ p.draft=z.slice()
+}
+function syncDraft(){
+ const m={type:'draft',serial:view.serial,slots:choices.slice()};
+ if(host)recordDraft(0,m);
+ else if(!send(link,m))offline(link)
 }
 function settle(){
  const a=active(),g=game;
@@ -348,15 +370,14 @@ function settle(){
  g.phase=g.round>=g.limit?'end':'result';g.until=0;return true
 }
 function pick(id,m){
- if(!host||!game||game.phase!=='pick'||m.serial!==game.serial)return false;
+ if(!host||!game||game.phase!=='pick'||m.serial!==game.serial||now()>=game.until)return false;
  const p=active().find(x=>x.id===id),z=m.pair;
  if(!p||!p.online||p.pair||!Array.isArray(z)||z.length!==2||z[0]===z[1]||!z.every(x=>Number.isInteger(x)&&x>=0&&x<16))return false;
  p.pair=[...z];settle();broadcast();return true
 }
-function stalled(p){return game.phase==='pick'&&p.id!==0&&!p.out&&!p.pair&&now()-game.pickAt>=90000}
 function drop(id){
  if(!host||id===0||!game)return;
- const p=active().find(x=>x.id===id);if(!p||(p.online&&!stalled(p)))return;
+ const p=active().find(x=>x.id===id);if(!p||p.online)return;
  const c=guests.get(id);if(c){guests.delete(id);reject(c,'房主已將你移出本場。')}
  if(game.phase==='lobby'){game.people=game.people.filter(x=>x!==p);broadcast();return}
  p.out=true;p.online=false;
@@ -403,6 +424,7 @@ function accept(c){
   }
   if(guests.get(c.seat)!==c)return;c.rx=now();
   if(m.type==='ping')send(c,{type:'pong',start:m.start,at:now()});
+  if(m.type==='draft')recordDraft(c.seat,m);
   if(m.type==='pick'&&!pick(c.seat,m))send(c,{type:'state',v:present(c.seat)});
   if(m.type==='chat')say(c.seat,m.text);
   if(m.type==='leave'){lose(c);if(game.phase==='lobby')drop(c.seat);c.close()}
@@ -469,7 +491,11 @@ function dial(){
   if(m.type==='pong'){
    const dt=now()-m.start;if(dt>=0&&dt<bestRTT){bestRTT=dt;offset=m.at+dt/2-now()}return
   }
-  if(m.type==='state'&&m.v){synced=true;me=m.v.id;waiting=false;receive(m.v)}
+  if(m.type==='state'&&m.v){
+   const resume=!synced&&view?.phase==='pick'&&view.serial===m.v.serial;
+   synced=true;me=m.v.id;waiting=false;receive(m.v);
+   if(resume&&view.phase==='pick'&&!view.own&&now()<localEnd)syncDraft()
+  }
   if(m.type==='chat'&&view)chatIn({name:tidy(m.name,8),text:tidy(m.text,48),id:m.id})
  });
  c.on('close',()=>offline(c));c.on('error',()=>offline(c))
@@ -499,7 +525,7 @@ function receive(v){
   waiting=false;closeMenus();show('toast',false);lastKey=key;window.scrollTo(0,0)
  }
  if(v.own)choices=v.own.slice();
- if(timed(v.phase)){
+ if(playing(v.phase)){
   const target=Math.min(v.until-offset,now()+Math.max(0,v.until-v.at));
   localEnd=view&&v.serial===view.serial&&view.phase===v.phase?Math.min(localEnd,target):target
  }
@@ -515,8 +541,8 @@ function render(){
  if(!view)return;
  const v=view,l=v.phase==='lobby',live=playing(v.phase),series=v.mode==='series';
  show('home',false);show('online',true);show('tools',true);show('lobby',l);show('play',live);show('results',!live&&!l);
- show('again',host&&!l&&!demo);show('chatBtn',!demo);show('scores',!l&&(series||!live));
- show('reviewBtn',!l&&!live&&v.outcome?.review?.length===16);
+ show('chatBtn',!demo);show('scores',!l&&(series||!live));
+ show('reviewBtn',(v.phase==='result'||v.phase==='end')&&v.outcome?.review?.length===16);
  placeControls(!l&&!live);
  show('readyScreen',v.phase==='deal'&&(host||synced));
  if(v.phase==='deal'){
@@ -544,33 +570,34 @@ function face(c){
 }
 function pos(i){return 'ABCD'[Math.floor(i/4)]+(i%4+1)}
 function paintGrid(){
- const v=view;const visible=v.phase==='memory'&&now()<localEnd&&v.board;
+ const v=view,expired=v.phase==='pick'&&now()>=localEnd;
+ const visible=v.phase==='memory'&&now()<localEnd&&v.board;
  $('grid').replaceChildren();
  for(let i=0;i<16;i++){
   const c=visible?v.board[i]:null,on=choices.includes(i);
   const el=node('button','pc'+(c?('♥♦'.includes(c.s)?' red':''):' back')+(star===i?' mark':'')+(on?' chosen':''));
   el.append(node('em','',c?RANKS[c.v]:pos(i)),node('i','',c?c.s+'︎':on?'✓':'✧'));
   el.setAttribute('aria-label',pos(i)+(c?' '+RANKS[c.v]+c.s:'')+(star===i?' 星標':''));
-  el.setAttribute('aria-pressed',String(c?star===i:on));el.disabled=!(visible||(v.phase==='pick'&&!v.own&&!waiting&&synced));
+  el.setAttribute('aria-pressed',String(c?star===i:on));el.disabled=!(visible||(v.phase==='pick'&&!expired&&!v.own&&!waiting&&synced));
   el.onclick=()=>{
     if(view!==v)return;
     if(visible&&now()<localEnd){star=star===i?-1:i;paintGrid();return}
-    if(v.phase!=='pick'||v.own||waiting||!synced)return;
+    if(v.phase!=='pick'||v.own||waiting||!synced||now()>=localEnd)return;
     if(on)choices=choices.filter(x=>x!==i);
     else if(choices.length===2){toast('先點已選的牌取消，再選新位置。');return}
     else choices.push(i);
-    paintGrid()
+    syncDraft();paintGrid()
   };$('grid').append(el)
  }
  $('counter').textContent=v.phase==='pick'?choices.length+' / 2 張':visible?'點一格標星':'';
- $('lock').disabled=!synced||v.phase!=='pick'||choices.length!==2||!!v.own||waiting;
- $('lock').textContent=v.phase==='deal'?'即將亮牌':v.phase==='memory'?'記憶中':v.own?'已鎖定 '+choices.map(pos).join('、'):waiting?'送出中…':choices.length===2?'確認鎖定 '+choices.map(pos).join('、'):'選取兩個位置'
+ $('lock').disabled=expired||!synced||v.phase!=='pick'||choices.length!==2||!!v.own||waiting;
+ $('lock').textContent=expired?'時間到，等待攤牌':v.phase==='deal'?'即將亮牌':v.phase==='memory'?'記憶中':v.own?'已鎖定 '+choices.map(pos).join('、'):waiting?'送出中…':choices.length===2?'確認鎖定 '+choices.map(pos).join('、'):'選取兩個位置'
 }
 function renderGame(){
  const v=view,series=v.mode==='series',a=v.people.filter(p=>!p.out);
  $('round').textContent=series?'第 '+v.round+' / '+v.limit+' 局':'單局對決';
  $('phase').textContent={deal:'準備翻牌',memory:'記住牌面',pick:'秘密選牌'}[v.phase];
- show('progress',timed(v.phase));$('time').textContent='';
+ show('progress',playing(v.phase));$('time').textContent='';
  $('line').replaceChildren();for(let i=0;i<3;i++)$('line').append(v.common?face(v.common[i]):node('div','pc back','✦'));
  $('rail').replaceChildren();
  for(const p of a.filter(p=>p.id!==me)){
@@ -579,25 +606,25 @@ function renderGame(){
  }
  $('myname').textContent=mySeat().name+' · 你'+(series?' · '+mySeat().wins+' 勝':'');
  $('confirmed').textContent=v.phase==='pick'?a.filter(p=>p.locked).length+' / '+a.length+' 人鎖定':a.length+' 人同桌';
- $('hint').textContent=v.phase==='deal'?'準備好，16 張牌將同時亮出 20 秒。':v.phase==='memory'?'可點一格放私人星標，再點一次取消。':v.own?'等待全員鎖定，再一起攤牌。':'點兩格，再按確認。送出前可點原位置取消。';
+ $('hint').textContent=v.phase==='deal'?'準備好，16 張牌將同時亮出 20 秒。':v.phase==='memory'?'可點一格放私人星標，再點一次取消。':v.own?'等待全員鎖定，再一起攤牌。':'點兩格後確認，可再點取消。逾時自動鎖定，缺牌隨機補齊。';
  paintGrid();clock()
 }
 function clock(){
- if(host&&game?.phase==='pick'&&now()-game.pickAt>=90000&&!game.warned){
-  game.warned=true;if($('manage').open)manage();
-  if(active().some(stalled))toast('房主可在「房間」移除久未選牌的玩家。')
+ if(!view||!playing(view.phase))return;
+ const left=Math.max(0,localEnd-now()),mem=view.phase==='memory',picking=view.phase==='pick';
+ if(picking&&!left){
+  if($('time').textContent!=='0 秒')paintGrid();
+  $('hint').textContent='時間到，等待房主攤牌。'
  }
- if(!view||!timed(view.phase))return;
- const left=Math.max(0,localEnd-now()),mem=view.phase==='memory';
- if(!mem){
+ if(view.phase==='deal'){
   const n=left?String(Math.ceil(left/1000)):'等待翻牌';
   if($('readyNumber').textContent!==n)$('readyNumber').replaceChildren(node('span',left?'':'pending',n))
  }
- $('time').textContent=Math.ceil(left/1000)+' 秒';$('bar').style.transform='scaleX('+Math.min(1,left/(mem?20000:3000))+')';
+ $('time').textContent=Math.ceil(left/1000)+' 秒';$('bar').style.transform='scaleX('+Math.min(1,left/(picking?PICK_MS:mem?20000:3000))+')';
  if(!left&&mem&&view.board){view.board=null;paintGrid();$('hint').textContent='記憶時間到，等待公共牌。'}
 }
 function lock(){
- if(!synced||view?.phase!=='pick'||view.own||choices.length!==2||waiting)return;
+ if(!synced||view?.phase!=='pick'||view.own||choices.length!==2||waiting||now()>=localEnd)return;
  const m={type:'pick',pair:choices.slice(),serial:view.serial};
  if(host)pick(0,m);else if(send(link,m)){waiting=true;paintGrid()}else offline(link)
 }
@@ -702,7 +729,7 @@ function manage(){
  const d=$('roster');d.replaceChildren();d.append(node('p','note',demo?'單人練習':'房間碼　'+room));
  for(const p of view.people){
   const e=node('div','entry spread');e.append(node('b','',label(p)),node('small','',condition(p)));
-  if(host&&!p.out&&(!p.online||stalled(game.people.find(x=>x.id===p.id)))){const b=node('button','tiny danger','移除');b.onclick=()=>{if(confirm('移除 '+p.name+'？不足兩人會清空戰績並回大廳。'))drop(p.id)};e.append(b)}
+  if(host&&!p.out&&!p.online){const b=node('button','tiny danger','移除');b.onclick=()=>{if(confirm('移除 '+p.name+'？不足兩人會清空戰績並回大廳。'))drop(p.id)};e.append(b)}
   d.append(e)
  }
  show('return',host&&!demo&&view.phase!=='lobby')
@@ -751,7 +778,6 @@ $('copy').onclick=()=>copy(invite());$('copycode').onclick=()=>copy(room);
 $('share').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'藏牌・星標牌桌',url:invite()});return}catch(e){if(e.name==='AbortError')return}}copy(invite())};
 $('dealStyle').onchange=updateOptions;$('mode').onchange=updateOptions;$('num').onchange=updateOptions;
 $('start').onclick=()=>{if(updateOptions())begin()};$('next').onclick=()=>begin(view.phase==='end');
-$('again').onclick=()=>{if(confirm('清空全場勝場，以相同設定重新發牌？'))begin(true)};
 $('return').onclick=()=>{if(confirm('清空全場戰績並回大廳？'))lobby()};
 $('tools').onclick=()=>{manage();$('manage').showModal()};
 $('exit').onclick=()=>{
